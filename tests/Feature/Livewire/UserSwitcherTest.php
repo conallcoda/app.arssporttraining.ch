@@ -2,7 +2,6 @@
 
 use App\Models\Users\User;
 use Coda\Cms\Livewire\UserSwitcher;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Livewire;
 
 it('renders when user switching is enabled', function () {
@@ -92,12 +91,15 @@ it('redirects to referrer when switching to the same user type', function () {
     expect(auth()->id())->toBe($admin2->id);
 });
 
-it('throws when target user does not exist', function () {
+it('responds with not found when target user does not exist', function () {
     config()->set('cms.user_switching', true);
 
     $admin = User::factory()->admin()->create();
 
     Livewire::actingAs($admin)
         ->test(UserSwitcher::class)
-        ->call('switchUser', 99999);
-})->throws(ModelNotFoundException::class);
+        ->call('switchUser', 99999)
+        ->assertNotFound();
+
+    expect(auth()->id())->toBe($admin->id);
+});
